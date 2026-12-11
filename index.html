@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¡Feliz Cumpleaños y Navidad, Argentina!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts cálidas y festivas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 50% 25%, #1e3a5f 0%, #0f213a 55%, #071120 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .font-festive-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-letter-body {
+            font-family: 'Lora', serif;
+        }
+
+        /* Luces navideñas bokeh decorativas de fondo */
+        .bokeh-light {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(45px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatLight 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatLight {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(20px, -25px) scale(1.15); }
+        }
+
+        /* Lienzo para nieve y confeti */
+        #festiveCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Escenario principal */
+        .main-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 660px;
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Animación de regalo vivo (flotando y moviéndose suavemente) */
+        @keyframes giftWiggle {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg) scale(1);
+            }
+            25% {
+                transform: translateY(-10px) rotate(-2deg) scale(1.03);
+            }
+            50% {
+                transform: translateY(-14px) rotate(0deg) scale(1.05);
+            }
+            75% {
+                transform: translateY(-10px) rotate(2deg) scale(1.03);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.95); opacity: 0.65; }
+            50% { transform: scale(1.1); opacity: 0.95; }
+        }
+
+        .gift-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .gift-container.is-idle .gift-box-visual {
+            animation: giftWiggle 3s ease-in-out infinite;
+        }
+
+        .gift-container:hover .gift-box-visual {
+            transform: scale(1.07);
+        }
+
+        .gift-box-visual {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s ease;
+        }
+
+        @media (min-width: 640px) {
+            .gift-box-visual {
+                width: 290px;
+                height: 290px;
+            }
+        }
+
+        .gift-halo {
+            position: absolute;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251, 191, 36, 0.45) 0%, rgba(220, 38, 38, 0.2) 55%, transparent 75%);
+            animation: pulseGlow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Tapa del regalo para animar apertura */
+        #giftLidGroup {
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+            transform-origin: 150px 110px;
+        }
+
+        .gift-container.is-opening #giftLidGroup {
+            transform: translateY(-75px) rotate(-18deg) scale(1.05);
+            opacity: 0;
+        }
+
+        .gift-container.is-hidden {
+            display: none;
+        }
+
+        /* Tarjeta de felicitación estilo pergamino navideño cálido */
+        .greeting-card {
+            display: none;
+            width: 100%;
+            background: linear-gradient(180deg, #fffdf8 0%, #fef6e4 100%);
+            color: #291d18;
+            border-radius: 1.5rem;
+            border: 3px solid #eab308;
+            box-shadow:
+                0 0 0 6px rgba(220, 38, 38, 0.85),
+                0 0 0 9px rgba(250, 204, 21, 0.6),
+                0 25px 60px rgba(0, 0, 0, 0.65);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px) scale(0.92);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .greeting-card.is-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Cinta superior decorativa dentro de la tarjeta */
+        .card-top-banner {
+            background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #991b1b 100%);
+            border-bottom: 3px solid #eab308;
+            padding: 0.7rem 1rem;
+            text-align: center;
+            color: #fef08a;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+        }
+
+        /* Texto exacto del cuerpo de la carta */
+        .letter-message {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #2c1e16;
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        @media (min-width: 640px) {
+            .letter-message {
+                font-size: 1.12rem;
+                line-height: 1.85;
+            }
+        }
+
+        /* Botones festivos */
+        .festive-btn {
+            transition: all 0.25s ease;
+            border-radius: 9999px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .festive-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-red-gold {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: #fef9c3;
+            border: 2px solid #facc15;
+            box-shadow: 0 6px 18px rgba(185, 28, 28, 0.35);
+        }
+
+        .btn-red-gold:hover {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn-green-gold {
+            background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+            color: #fef9c3;
+            border: 2px solid #facc15;
+            box-shadow: 0 6px 18px rgba(21, 128, 61, 0.3);
+        }
+
+        .btn-green-gold:hover {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Luces cálidas bokeh de Navidad y Cumpleaños -->
+    <div class="bokeh-light" style="width: 240px; height: 240px; background: #dc2626; top: 8%; left: 6%;"></div>
+    <div class="bokeh-light" style="width: 260px; height: 260px; background: #f59e0b; top: 15%; right: 8%; animation-delay: 1.5s;"></div>
+    <div class="bokeh-light" style="width: 280px; height: 280px; background: #16a34a; bottom: 10%; left: 12%; animation-delay: 3s;"></div>
+    <div class="bokeh-light" style="width: 230px; height: 230px; background: #38bdf8; bottom: 12%; right: 10%; animation-delay: 2s;"></div>
+
+    <!-- Lienzo animado para nieve cayendo y confeti festivo -->
+    <canvas id="festiveCanvas"></canvas>
+
+    <main class="main-stage">
+
+        <!-- VISTA 1: CAJA DE REGALO NAVIDEÑA Y DE CUMPLEAÑOS -->
+        <div id="giftBoxTrigger" class="gift-container is-idle" role="button" tabindex="0" aria-label="Toca o haz clic para abrir tu regalo">
+            
+            <!-- Cartelito superior festivo -->
+            <div class="mb-3 px-4 py-1.5 rounded-full bg-red-700/90 border-2 border-amber-300 shadow-lg text-amber-100 text-xs sm:text-sm font-bold tracking-wide">
+                🎄🎂 ¡Tienes un regalo especial, Argentina! 🎂🎄
+            </div>
+
+            <!-- Caja de Regalo 3D Brillante y Nítida -->
+            <div class="gift-box-visual">
+                <div class="gift-halo"></div>
+                
+                <svg width="100%" height="100%" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+                    <defs>
+                        <!-- Gradientes rojos navideños vibrantes -->
+                        <linearGradient id="redFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="100%" stop-color="#b91c1c"/>
+                        </linearGradient>
+                        <linearGradient id="redSide" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#dc2626"/>
+                            <stop offset="100%" stop-color="#7f1d1d"/>
+                        </linearGradient>
+                        <linearGradient id="redLidTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f87171"/>
+                            <stop offset="100%" stop-color="#dc2626"/>
+                        </linearGradient>
+                        <!-- Gradientes cinta de seda dorada -->
+                        <linearGradient id="goldRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="45%" stop-color="#facc15"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                        </linearGradient>
+                        <linearGradient id="goldDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#a16207"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Sombra suave debajo del regalo -->
+                    <ellipse cx="150" cy="268" rx="95" ry="18" fill="rgba(0, 0, 0, 0.45)"/>
+
+                    <!-- CUERPO DE LA CAJA DE REGALO -->
+                    <g id="giftBodyGroup">
+                        <!-- Cara izquierda -->
+                        <polygon points="55,125 150,162 150,260 55,222" fill="url(#redFront)" stroke="#991b1b" stroke-width="2"/>
+                        <!-- Cara derecha -->
+                        <polygon points="245,125 150,162 150,260 245,222" fill="url(#redSide)" stroke="#7f1d1d" stroke-width="2"/>
+
+                        <!-- Cinta dorada vertical izquierda -->
+                        <polygon points="92,139 114,148 114,246 92,237" fill="url(#goldRibbon)"/>
+                        <!-- Cinta dorada vertical derecha -->
+                        <polygon points="186,148 208,139 208,237 186,246" fill="url(#goldDark)"/>
+
+                        <!-- Estrellitas decorativas blancas en la caja -->
+                        <circle cx="74" cy="175" r="3" fill="#fef08a" opacity="0.85"/>
+                        <circle cx="132" cy="212" r="2.5" fill="#ffffff" opacity="0.8"/>
+                        <circle cx="226" cy="175" r="3" fill="#fef08a" opacity="0.85"/>
+                        <circle cx="168" cy="215" r="2.5" fill="#ffffff" opacity="0.8"/>
+                    </g>
+
+                    <!-- TAPA DEL REGALO + GRAN MOÑO DORADO -->
+                    <g id="giftLidGroup">
+                        <!-- Parte superior de la tapa -->
+                        <polygon points="150,72 256,112 150,152 44,112" fill="url(#redLidTop)" stroke="#fecaca" stroke-width="1.5"/>
+                        <!-- Borde delantero izquierdo tapa -->
+                        <polygon points="44,112 150,152 150,174 44,134" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+                        <!-- Borde delantero derecho tapa -->
+                        <polygon points="256,112 150,152 150,174 256,134" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.5"/>
+
+                        <!-- Cintas doradas cruzadas en la tapa -->
+                        <polygon points="88,95 110,87 212,126 190,134" fill="url(#goldRibbon)"/>
+                        <polygon points="212,95 190,87 88,126 110,134" fill="url(#goldRibbon)"/>
+
+                        <!-- Bordes verticales de cinta en la tapa -->
+                        <polygon points="88,126 110,134 110,156 88,148" fill="url(#goldDark)"/>
+                        <polygon points="212,126 190,134 190,156 212,148" fill="url(#goldDark)"/>
+
+                        <!-- GRAN MOÑO DORADO DE SEDA EN 3D -->
+                        <!-- Lazo trasero izquierdo -->
+                        <path d="M150 105 C120 55, 82 65, 102 98 C115 112, 138 108, 150 105 Z" fill="url(#goldDark)"/>
+                        <!-- Lazo trasero derecho -->
+                        <path d="M150 105 C180 55, 218 65, 198 98 C185 112, 162 108, 150 105 Z" fill="url(#goldDark)"/>
+
+                        <!-- Lazo delantero izquierdo grande -->
+                        <path d="M150 108 C110 62, 68 82, 92 112 C108 126, 136 116, 150 108 Z" fill="url(#goldRibbon)" stroke="#fef9c3" stroke-width="1.5"/>
+                        <!-- Lazo delantero derecho grande -->
+                        <path d="M150 108 C190 62, 232 82, 208 112 C192 126, 164 116, 150 108 Z" fill="url(#goldRibbon)" stroke="#fef9c3" stroke-width="1.5"/>
+
+                        <!-- Listones colgantes del moño -->
+                        <polygon points="142,114 125,146 138,143 148,116" fill="url(#goldRibbon)"/>
+                        <polygon points="158,114 175,146 162,143 152,116" fill="url(#goldRibbon)"/>
+
+                        <!-- Nudo central del moño -->
+                        <rect x="137" y="95" width="26" height="22" rx="8" fill="url(#goldRibbon)" stroke="#fef9c3" stroke-width="2"/>
+                    </g>
+
+                    <!-- Destellos brillantes alrededor de la caja -->
+                    <path d="M35 80 L38 89 L47 92 L38 95 L35 104 L32 95 L23 92 L32 89 Z" fill="#fef08a"/>
+                    <path d="M265 72 L268 80 L276 83 L268 86 L265 94 L262 86 L254 83 L262 80 Z" fill="#fef08a"/>
+                    <path d="M258 185 L260 191 L266 193 L260 195 L258 201 L256 195 L250 193 L256 191 Z" fill="#ffffff"/>
+                </svg>
+            </div>
+
+            <!-- Instrucción clara para abrir -->
+            <div class="mt-3 px-6 py-3 rounded-2xl bg-white/10 backdrop-blur-md border border-amber-300/60 shadow-xl text-center">
+                <p class="text-base sm:text-lg font-bold text-amber-200 drop-shadow">
+                    🎁 Toca o haz clic para abrir tu regalo 🎁
+                </p>
+            </div>
+        </div>
+
+        <!-- VISTA 2: CARTA FESTIVA DE CUMPLEAÑOS Y NAVIDAD -->
+        <section id="greetingCard" class="greeting-card" aria-live="polite">
+            <!-- Cinta superior festiva -->
+            <div class="card-top-banner">
+                🎄 ✨ Feliz Navidad &amp; Feliz Cumpleaños ✨ 🎂
+            </div>
+
+            <div class="p-6 sm:p-9 relative">
+                <!-- Adornos festivos en las esquinas -->
+                <div class="flex justify-between items-center text-2xl mb-2 select-none">
+                    <span>❄️🎄</span>
+                    <span>🎁✨</span>
+                    <span>🎂❄️</span>
+                </div>
+
+                <!-- Título exacto solicitado -->
+                <h1 class="font-festive-title text-center text-2xl sm:text-3xl md:text-4xl font-extrabold text-red-700 leading-tight mb-5 drop-shadow-sm">
+                    FELIZ CUMPLEAÑOS Y NAVIDAD QUERIDA ARGENTINA
+                </h1>
+
+                <!-- Línea divisoria dorada con estrella -->
+                <div class="flex items-center justify-center gap-3 mb-6">
+                    <div class="h-0.5 flex-1 bg-gradient-to-r from-transparent via-amber-500 to-amber-500"></div>
+                    <span class="text-amber-500 text-lg">★</span>
+                    <div class="h-0.5 flex-1 bg-gradient-to-l from-transparent via-amber-500 to-amber-500"></div>
+                </div>
+
+                <!-- Caja interior de la carta con el texto exacto -->
+                <div class="bg-white/85 border-2 border-amber-300/80 rounded-2xl p-5 sm:p-7 shadow-inner">
+                    <div id="exactLetterBody" class="font-letter-body letter-message"></div>
+                </div>
+
+                <!-- Firma visual cálida -->
+                <div class="mt-5 flex items-center justify-between text-xs sm:text-sm font-bold text-red-800/80 px-1">
+                    <span>🇦🇷 Con mucho cariño para MONKA</span>
+                    <span>🇨🇱 De tu amigo Cisco</span>
+                </div>
+
+                <!-- Botones festivos de interacción -->
+                <div class="mt-7 pt-5 border-t border-amber-300/70 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button id="moreConfettiBtn" type="button" class="festive-btn btn-red-gold w-full sm:w-auto px-6 py-3 text-sm sm:text-base flex items-center justify-center gap-2">
+                        <span>🎉</span>
+                        <span>Más confeti</span>
+                    </button>
+
+                    <button id="closeGiftBtn" type="button" class="festive-btn btn-green-gold w-full sm:w-auto px-6 py-3 text-sm sm:text-base flex items-center justify-center gap-2">
+                        <span>🎁</span>
+                        <span>Volver a cerrar</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Cuerpo exacto de la carta respetando cada palabra, puntuación y salto de línea
+        const LETTER_CONTENT = `Querida MONKA,
+Como no te regalaron nada quiero darte algo especial soy un programador y semiHacker por asi decirlo asi que como no pude darte un regalo mejor te regalo esta pagina web creada exclusivamente para ti con codigo.
+
+No te preocupes por que no te felicitaron yo te deseo que en tu cumple la pases super genial con tus amigos y aunque no tengas amigos en una esquina del mapa me vas a encontrar cada que puedas
+
+  Te deseo feliz cumpleaños Cisco.`;
+
+        const giftBoxTrigger = document.getElementById('giftBoxTrigger');
+        const greetingCard = document.getElementById('greetingCard');
+        const exactLetterBody = document.getElementById('exactLetterBody');
+        const moreConfettiBtn = document.getElementById('moreConfettiBtn');
+        const closeGiftBtn = document.getElementById('closeGiftBtn');
+        const canvas = document.getElementById('festiveCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Insertamos el texto exacto
+        exactLetterBody.textContent = LETTER_CONTENT;
+
+        let isCardOpen = false;
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Colores festivos de Navidad y Cumpleaños
+        const CONFETTI_COLORS = [
+            '#ef4444', // Rojo navideño
+            '#facc15', // Dorado brillante
+            '#22c55e', // Verde pino
+            '#38bdf8', // Celeste festivo
+            '#ffffff', // Blanco nieve
+            '#f472b6'  // Rosa cumpleaños
+        ];
+
+        // Copos de nieve suaves cayendo continuamente
+        class Snowflake {
+            constructor(initial = false) {
+                this.reset(initial);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * width;
+                this.y = initial ? Math.random() * height : -15;
+                this.radius = Math.random() * 3.2 + 1.2;
+                this.speedY = Math.random() * 1.1 + 0.45;
+                this.drift = (Math.random() - 0.5) * 0.6;
+                this.opacity = Math.random() * 0.65 + 0.25;
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.wobble += 0.02;
+                this.x += this.drift + Math.sin(this.wobble) * 0.35;
+                this.y += this.speedY;
+                if (this.y > height + 15) this.reset(false);
+                if (this.x > width + 15) this.x = -15;
+                if (this.x < -15) this.x = width + 15;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Partículas de confeti explosivo
+        class ConfettiPiece {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const force = Math.random() * 10 + 4;
+                this.vx = Math.cos(angle) * force;
+                this.vy = Math.sin(angle) * force - 4;
+                this.gravity = 0.18;
+                this.drag = 0.97;
+                this.size = Math.random() * 8 + 5;
+                this.color = CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)];
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = (Math.random() - 0.5) * 12;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.01 + 0.006;
+                this.isStar = Math.random() > 0.65;
+            }
+            update() {
+                this.vx *= this.drag;
+                this.vy *= this.drag;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotationSpeed;
+                this.alpha -= this.decay;
+            }
+            draw() {
+                if (this.alpha <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.alpha);
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+
+                if (this.isStar) {
+                    const s = this.size * 0.8;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s);
+                    ctx.quadraticCurveTo(0, 0, s, 0);
+                    ctx.quadraticCurveTo(0, 0, 0, s);
+                    ctx.quadraticCurveTo(0, 0, -s, 0);
+                    ctx.quadraticCurveTo(0, 0, 0, -s);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-this.size / 2, -this.size / 3, this.size, this.size * 0.6);
+                }
+                ctx.restore();
+            }
+        }
+
+        const snowflakes = Array.from({ length: 75 }, () => new Snowflake(true));
+        let confettiList = [];
+
+        function burstConfetti(x, y, amount = 85) {
+            for (let i = 0; i < amount; i++) {
+                confettiList.push(new ConfettiPiece(x, y));
+            }
+        }
+
+        function renderLoop() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (const flake of snowflakes) {
+                flake.update();
+                flake.draw();
+            }
+
+            for (let i = confettiList.length - 1; i >= 0; i--) {
+                const c = confettiList[i];
+                c.update();
+                c.draw();
+                if (c.alpha <= 0) {
+                    confettiList.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Melodía festiva cálida con Web Audio API (sin archivos externos)
+        function playFestiveChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const audioCtx = new AudioCtx();
+                // Notas tipo campanitas navideñas / cumpleaños feliz
+                const melody = [
+                    { freq: 523.25, time: 0.00 }, // Do5
+                    { freq: 659.25, time: 0.10 }, // Mi5
+                    { freq: 783.99, time: 0.20 }, // Sol5
+                    { freq: 1046.50, time: 0.32 } // Do6
+                ];
+
+                melody.forEach(note => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(note.freq, audioCtx.currentTime + note.time);
+
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime + note.time);
+                    gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + note.time + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + note.time + 0.7);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(audioCtx.currentTime + note.time);
+                    osc.stop(audioCtx.currentTime + note.time + 0.75);
+                });
+            } catch (err) {
+                // Silenciar si el navegador bloquea el audio automático
+            }
+        }
+
+        // Abrir el regalo y revelar la tarjeta
+        function handleOpenGift() {
+            if (isCardOpen) return;
+            isCardOpen = true;
+
+            playFestiveChime();
+
+            const rect = giftBoxTrigger.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            giftBoxTrigger.classList.remove('is-idle');
+            giftBoxTrigger.classList.add('is-opening');
+
+            burstConfetti(originX, originY, 100);
+            setTimeout(() => burstConfetti(width * 0.25, height * 0.3, 40), 250);
+            setTimeout(() => burstConfetti(width * 0.75, height * 0.3, 40), 400);
+
+            setTimeout(() => {
+                giftBoxTrigger.classList.add('is-hidden');
+                greetingCard.style.display = 'block';
+                void greetingCard.offsetWidth;
+                greetingCard.classList.add('is-visible');
+            }, 550);
+        }
+
+        // Volver a cerrar el regalo
+        function handleCloseGift() {
+            isCardOpen = false;
+            greetingCard.classList.remove('is-visible');
+
+            setTimeout(() => {
+                greetingCard.style.display = 'none';
+                giftBoxTrigger.classList.remove('is-hidden', 'is-opening');
+                giftBoxTrigger.classList.add('is-idle');
+            }, 450);
+        }
+
+        giftBoxTrigger.addEventListener('click', handleOpenGift);
+        giftBoxTrigger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleOpenGift();
+            }
+        });
+
+        moreConfettiBtn.addEventListener('click', (e) => {
+            const rect = moreConfettiBtn.getBoundingClientRect();
+            burstConfetti(rect.left + rect.width / 2, rect.top, 75);
+            burstConfetti(width / 2, height * 0.25, 65);
+            playFestiveChime();
+        });
+
+        closeGiftBtn.addEventListener('click', handleCloseGift);
+
+        window.onload = function () {
+            renderLoop();
+        };
+    </script>
+</body>
+</html>
